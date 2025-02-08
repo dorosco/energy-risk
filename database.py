@@ -41,14 +41,19 @@ class Database:
             """)
             
             # Precio Bolsa table
-            cur.execute("""
-                CREATE TABLE IF NOT EXISTS bolsnacipond (
-                    id SERIAL PRIMARY KEY,
-                    value FLOAT,
-                    day DATE
-                )
-            """)
-            self.conn.commit()
+            try:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS bolsnacipond (
+                        id SERIAL PRIMARY KEY,
+                        value FLOAT,
+                        day DATE
+                    )
+                """)
+                self.conn.commit()
+            except Exception as e:
+                # Rollback the transaction if there is an error
+                self.conn.rollback()
+                print(f"Un error ocurrio: {e}")
 
     def get_user_by_username(self, username):
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
