@@ -39,6 +39,15 @@ class Database:
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            
+            # Precio Bolsa table
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS bolsnacipond (
+                    id SERIAL PRIMARY KEY,
+                    value FLOAT,
+                    day DATE
+                )
+            """)
             self.conn.commit()
 
     def get_user_by_username(self, username):
