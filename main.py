@@ -2,6 +2,8 @@ from taipy.gui import Gui, Icon, navigate
 import taipy.gui.builder as tgb
 import pandas as pd
 
+from database import Database 
+
 from chart import generate_map
 
 data = pd.read_csv("data.csv")
@@ -14,6 +16,9 @@ chart_data = (
 )
 
 map_data = data.groupby("State")["Sales"].sum().reset_index()
+
+# Instancia de coneccion a base de datos
+db = Database()
 
 start_date = "2015-01-01"
 start_date = pd.to_datetime(start_date)
@@ -65,6 +70,9 @@ def apply_changes(state):
         "title": f"Sales by State for {state.selected_category} - {state.selected_subcategory}",
     }
     state.map_fig = generate_map(state.data)
+    db.create_note("hola mundo")
+
+
 
 
 with tgb.Page() as page_1:
