@@ -70,8 +70,14 @@ def apply_changes(state):
         "title": f"Sales by State for {state.selected_category} - {state.selected_subcategory}",
     }
     state.map_fig = generate_map(state.data)
-    db.create_note("hola mundo")
 
+    # Extrae la serie de precios spot de la Base de Datos
+    m_start_date = "2000-01-01"
+    #m_start_date = pd.to_datetime(m_start_date)
+    m_end_date = "2024-06-30"
+    #m_end_date = pd.to_datetime(m_end_date)
+    m_result = db.get_prices_by_lapse("COL", "BolsaNac", m_start_date, m_end_date)
+    print(m_result)
 
 
 
