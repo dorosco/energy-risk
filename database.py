@@ -70,7 +70,8 @@ class Database:
                 "SELECT valor, fecha FROM PSpotHist WHERE (pais = %s AND tipo = %s AND (fecha >= %s AND fecha <= %s)) ORDER BY fecha ASC",
                 (m_country, m_type, m_date_ini, m_date_fin)
             )
-            m_result = cur.fetchall()
+            m_result = cur.fetchall() # En formato RowCurDic (diccionario)
+            # Cambio de formato del resultado para dataframe
             m_result = pd.DataFrame([i.copy() for i in m_result])
             return m_result
         

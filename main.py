@@ -17,7 +17,7 @@ chart_data = (
 
 map_data = data.groupby("State")["Sales"].sum().reset_index()
 
-# Instancia de coneccion a base de datos
+# Instancia de coneccion a base de datos de precios
 db = Database()
 
 start_date = "2015-01-01"
