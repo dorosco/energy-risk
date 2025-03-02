@@ -1,4 +1,4 @@
-name: taipytutorial
+name: taipyaleatory
 channels:
   - conda-forge
 dependencies:

@@ -3,4 +3,5 @@
 #ruff==0.0.278
 taipy
 plotly
-
+psycopg2
+aleatory
