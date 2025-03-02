@@ -15,10 +15,17 @@ chart_data = (
     .reset_index()
 )
 
-map_data = data.groupby("State")["Sales"].sum().reset_index()
-
 # Instancia de coneccion a base de datos de precios
 db = Database()
+
+# se crea o dataframe con datos extraido de la base de datos de precios
+m_start_date = "2000-01-01"
+m_end_date = "2024-06-30"
+m_result = db.get_prices_by_lapse("COL", "BolsaNac", m_start_date, m_end_date)
+ts_data = m_result['valor'].tolist()
+
+
+map_data = data.groupby("State")["Sales"].sum().reset_index()
 
 start_date = "2015-01-01"
 start_date = pd.to_datetime(start_date)
@@ -112,15 +119,16 @@ with tgb.Page() as page_1:
                         on_action=apply_changes,
                     )
         tgb.html("br")
-        with tgb.layout(columns="2 3"):
-            tgb.chart(
-                data="{chart_data}",
-                x="State",
-                y="Sales",
-                type="bar",
-                layout="{layout}",
-            )
-            tgb.chart(figure="{map_fig}")
+        tgb.chart(data="{ts_data}",)
+        # with tgb.layout(columns="3 2"):
+        #     tgb.chart(
+        #         data="{ts_data}",
+        #         #x="State",
+        #         #y="Sales",
+        #         #type="bar",
+        #         #layout="{layout}",
+        #     )
+        #     tgb.chart(figure="{map_fig}")
         tgb.html("br")
         tgb.table(data="{data}")
 
