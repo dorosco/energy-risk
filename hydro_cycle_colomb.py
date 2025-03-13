@@ -108,7 +108,9 @@ def main_colombia():
     m_result = spotprice_leido
     m_result['fecha'] = pd.to_datetime(m_result['fecha'])
     x = np.array(m_result["fecha"].apply(pd.Timestamp.timestamp).to_list())
-    x_norm = normalize_1d(x)*8947
+    print(x.size)
+    print(len(x))
+    x_norm = normalize_1d(x)*len(x)
     y = np.array(spotprice_leido["valor"])
 
 
