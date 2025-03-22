@@ -19,6 +19,10 @@ def dual_peak_hydrology_model(t, A, B1, B2, phi1, phi2):
     """
     return A + B1 * np.cos(2 * np.pi / 365 * (t + phi1)) + B2 * np.cos(2 * np.pi / 365 * (t + phi2))
 
+
+def simple_peak_hydrology_model(t, A, B, phi):
+    return A + B * np.cos(2 * np.pi / 365 * (t + phi))
+
 def first_sin_model(t, A, B1, B2, phi1, phi2):
     """
     Function used for visualization purpose in the case of
@@ -47,22 +51,55 @@ def fit_dual_peak_hydrology(time_points, hydrology_data):
     """
     # Initial guess for parameters
     initial_guess = [
-        np.mean(hydrology_data),  # A: Average hydrological level
+        100,  # A: Average hydrological level
         1,  # B1: First peak amplitude
         1,  # B2: Second peak amplitude
         1,  # phi1: Phase shift for first peak (around March)
         1  # phi2: Phase shift for second peak (around September)
     ]
     
+    lower_bound = [100, 0, 0, -np.inf, -np.inf]
+    upper_bound = [+np.inf, +np.inf, +np.inf, +np.inf, +np.inf]
+    bounds_param = (
+        lower_bound,
+        upper_bound
+    )
+
     # Perform curve fitting
     popt, pcov = curve_fit(
         dual_peak_hydrology_model, 
         time_points, 
         hydrology_data, 
-        p0=initial_guess
+        p0=initial_guess,
+        bounds = bounds_param
     )
     
     return popt, pcov
+
+def fit_simple_peak_hydrology(time_points, hydrology_data):
+    initial_guess = [
+        200, # A
+        1, # B
+        1  # phi
+    ]
+
+    lower_bound = [100, 0, -np.inf]
+    upper_bound = [+np.inf, +np.inf, +np.inf]
+    bounds_param = (
+        lower_bound,
+        upper_bound
+    )
+
+    popt, pcov = curve_fit(
+        simple_peak_hydrology_model, 
+        time_points, 
+        hydrology_data, 
+        p0=initial_guess,
+        bounds = bounds_param
+    )
+    
+    return popt, pcov
+
 
 # Example usage
 

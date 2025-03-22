@@ -41,6 +41,12 @@ A, B1, B2, phi1, phi2 = popt
 first_peak_day = phi1
 second_peak_day = phi2
 
+popt_s, pcov_s = fit_hyd.fit_simple_peak_hydrology(x_norm, y)
+
+A_s, B_s, phi_s = popt_s
+
+simple_peak_day = phi_s
+
 # Prepara datos para visualizar ciclo hidrologico
 x_hyd = np.linspace(1, 365, num=365)
 #x_hyd = x_norm
@@ -53,10 +59,13 @@ hyd_model_1st_sin = hyd_model_1st_sin.tolist()
 hyd_model_2nd_sin = np.array(fit_hyd.second_sin_model(x_hyd, *popt))
 hyd_model_2nd_sin = hyd_model_2nd_sin.tolist()
 
+hyd_model_simple = np.array(fit_hyd.simple_peak_hydrology_model(x_hyd, *popt_s))
+
 data_models = {
     "Total": hyd_model_values,
     "First": hyd_model_1st_sin,
-    "Second": hyd_model_2nd_sin
+    "Second": hyd_model_2nd_sin,
+    "Total_s": hyd_model_simple
 }
 
 map_data = data.groupby("State")["Sales"].sum().reset_index()
@@ -141,6 +150,11 @@ def apply_changes(state):
     state.first_peak_day = state.phi1
     state.second_peak_day = state.phi2
 
+    state.popt_s, state.pcov_s = fit_hyd.fit_simple_peak_hydrology(state.x_norm, state.y)
+
+    state.A_s, state.B_s, state.phi_s = state.popt_s
+    state.simple_peak_day = state.phi_s
+    
     # Prepara datos para visualizar ciclo hidrologico
     state.x_hyd = np.linspace(1, 365, num=365)
     #x_hyd = x_norm
@@ -153,10 +167,14 @@ def apply_changes(state):
     state.hyd_model_2nd_sin = np.array(fit_hyd.second_sin_model(state.x_hyd, *state.popt))
     state.hyd_model_2nd_sin = state.hyd_model_2nd_sin.tolist()
 
+    state.hyd_model_simple = np.array(fit_hyd.simple_peak_hydrology_model(state.x_hyd, *state.popt_s))
+    state.hyd_model_simple = state.hyd_model_simple.tolist()
+
     state.data_models = {
         "Total": state.hyd_model_values,
         "First": state.hyd_model_1st_sin,
-        "Second": state.hyd_model_2nd_sin
+        "Second": state.hyd_model_2nd_sin,
+        "Total_s": state.hyd_model_simple
     }
 
 
@@ -210,8 +228,9 @@ with tgb.Page() as page_1:
         tgb.html("br")
         tgb.text("phi_1: {first_peak_day}")
         tgb.text("phi_2: {second_peak_day}")
+        tgb.text("phi_simple: {simple_peak_day}")
         tgb.html("br")
-        tgb.chart(data="{data_models}", mode="lines", y__1="Total", y__2="First", y__3="Second", line__1="dash", color__2="blue", color__3="red")
+        tgb.chart(data="{data_models}", mode="lines", y__1="Total", y__2="First", y__3="Second", y__4="Total_s", line__1="dash", color__2="blue", color__3="red", color__4="yellow")
         tgb.html("br")
         tgb.table(data="{data}")
 
