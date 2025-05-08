@@ -7,6 +7,8 @@ from database import Database # Clase Database y sus metodos
 
 import fit_hydro_cycle as fit_hyd # metodos para aplicar el curve_fit
 
+import sde_estimation as sde # metodos para aplicar el curve_fit y la simulación
+
 from chart import generate_map
 
 data = pd.read_csv("data.csv")
@@ -21,16 +23,75 @@ chart_data = (
 # Instancia de coneccion a base de datos de precios
 db = Database()
 
-# se crea o dataframe con datos extraido de la base de datos de precios
+# se crea el dataframe con datos extraido de la base de datos de precios
 m_start_date = "2000-01-01"
 m_start_date = pd.to_datetime(m_start_date)
-m_end_date = "2024-06-30"
+m_end_date = "2023-12-31"
 m_end_date = pd.to_datetime(m_end_date)
 m_result = db.get_prices_by_lapse("COL", "BolsaNac", m_start_date, m_end_date)
 ts_data = m_result['valor'].tolist() # lista de datos a visualizar
 
+##### Parte para aplicar SDE_PY #######
+timestamp = m_result["fecha"].to_list()
+t0 = 0   # Start time
+T = (len(timestamp) - 1)/365   # End time (Years)
+dt = 1/365   # Time step
+timeline = np.linspace(t0, T, int((T-t0)/dt)+1)   # Time grid
+
+estimator = sde.EPM_Lucia_Schwartz_Estimator(
+    ts_data,
+    timeline
+)
+estimated_params = estimator.fit()
+
+deterministic_component = estimated_params["alpha_base"] + estimated_params["seasonal"]
+
+forecast_days = 90
+
+sim_t, simulated_paths = estimator.simulate_from_fitted_params(
+    n_paths=10,
+    forecast_days=forecast_days,
+    initial_date=180
+)
+print("A continuación se muestran los parámetros ajustados para el modelo de logaritmo")
+print(estimated_params)
+print("Shape de los datos simulados")
+print(simulated_paths.shape)
+print("Length del timeline de la simulación")
+print(len(sim_t))
+pru_dav = simulated_paths[:, :1].tolist()
+print("len(pru_dav)")
+print(len(pru_dav))
+print(pru_dav[0])
+print(pru_dav[1])
+print(pru_dav[0][0])
+print(pru_dav[1][0])
+
+pru_dav_new = [item[0] for item in pru_dav]
+print("primeros elementos de pru_dav_new")
+print(pru_dav_new[0])
+print(pru_dav_new[1])
+
+
+data_from_sde = {
+    "Year_Tao": sim_t,
+    "Simulated_path": pru_dav_new
+ }
+
+#data_from_sde = simulated_paths[:, :1].tolist()
+
+ts_data_log = np.log(ts_data)
+
+data_1st_view = {
+    "Year": timeline,
+    "Log_Price": ts_data_log,
+    "Deterministic_Component": deterministic_component
+}
+
+##### Fin de parte para aplicar SDE_PY #######
+
 # Realiza el curve_fit con la serie de las fechas seleccionadas
-#x = np.array(m_result["fecha"].apply(pd.Timestamp.timestamp).to_list())
+# x = np.array(m_result["fecha"].apply(pd.Timestamp.timestamp).to_list())
 x = np.array(m_result["fecha"].to_list())
 x_norm = fit_hyd.normalize_1d(x)*len(x) # Eje x normalizado para el curve_fit
 y = np.array(ts_data)
@@ -230,7 +291,32 @@ with tgb.Page() as page_1:
         tgb.text("phi_2: {second_peak_day}")
         tgb.text("phi_simple: {simple_peak_day}")
         tgb.html("br")
-        tgb.chart(data="{data_models}", mode="lines", y__1="Total", y__2="First", y__3="Second", y__4="Total_s", line__1="dash", color__2="blue", color__3="red", color__4="yellow")
+        tgb.chart(
+            data="{data_models}",
+            mode="lines",
+            y__1="Total",
+            y__2="First",
+            y__3="Second",
+            y__4="Total_s",
+            line__1="dash",
+            color__2="blue",
+            color__3="red",
+            color__4="yellow")
+        tgb.html("br")
+        tgb.chart(
+            data="{data_1st_view}",
+            mode="lines",
+            x = "Year",
+            y__1="Log_Price",
+            y__2="Deterministic_Component",
+            line__1="dash",
+            color__2="blue")
+        tgb.html("br")
+        tgb.chart(
+            data="{data_from_sde}",
+            mode="lines",
+            x = "Year_Tao",
+            y__1 = "Simulated_path")
         tgb.html("br")
         tgb.table(data="{data}")
 
