@@ -243,7 +243,7 @@ def apply_changes(state):
 
 with tgb.Page() as page_1:
     with tgb.part(class_name="container"):
-        tgb.text("# Ventas por **Estado**", mode="md")
+        tgb.text("# Estimación **Precios a Futuro de Energía Eléctrica**", mode="md")
         with tgb.part(class_name="card"):
             with tgb.layout(columns="1 2 1"):
                 with tgb.part():
