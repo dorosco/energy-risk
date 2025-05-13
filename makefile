@@ -52,9 +52,10 @@ test-all:
 	@echo "${GREEN}All tests completed.${NC}"
 
 # Run specific test modules
-test-database:
+test-database: venv
 	@echo "${YELLOW}Running database tests...${NC}"
-	$(PYTHON) -m $(TEST_DIR).test_database
+	. $(SRC_DIR)/.venv/bin/activate \
+	&& $(PYTHON) -m $(TEST_DIR).test_database
 	@echo "${GREEN}Database tests completed.${NC}"
 
 test-sde:
