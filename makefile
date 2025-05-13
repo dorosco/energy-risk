@@ -10,6 +10,8 @@ MAIN_MODULE = main.py
 TEST_DIR = tests
 TEST_MAIN = run_tests.py
 
+SRC_DIR := src
+
 # Color codes for terminal output
 GREEN = \033[0;32m
 YELLOW = \033[0;33m
@@ -41,7 +43,8 @@ run:
 	@echo "${GREEN}Done.${NC}"
 
 # Run all tests
-test: test-all
+#test: test-all
+test: test-database
 
 test-all:
 	@echo "${YELLOW}Running all tests...${NC}"
@@ -85,3 +88,13 @@ clean:
 	find . -type d -name "htmlcov" -exec rm -rf {} +
 	find . -type d -name ".tox" -exec rm -rf {} +
 	@echo "${GREEN}Cleaning completed.${NC}"
+
+
+# =============================================================
+
+venv: $(SRC_DIR)/.venv/touchfile
+
+$(SRC_DIR)/.venv/touchfile: $(SRC_DIR)/requirements.txt
+	python3 -m venv $(SRC_DIR)/.venv
+	. $(SRC_DIR)/.venv/bin/activate; pip install -Ur $(SRC_DIR)/requirements.txt
+	touch $(SRC_DIR)/.venv/touchfile

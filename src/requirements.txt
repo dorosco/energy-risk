@@ -1,0 +1,10 @@
+pandas
+numpy
+scipy
+matplotlib
+flake8
+pytest
+taipy
+plotly
+psycopg2-binary
+sdepy
