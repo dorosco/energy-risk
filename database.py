@@ -1,21 +1,17 @@
-
 # database.py
 import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import pandas as pd
-#from dotenv import load_dotenv
-
-#load_dotenv()
 
 class Database:
     def __init__(self):
         self.conn = psycopg2.connect(
-            dbname='Derivex', #dbname=os.getenv('DB_NAME')
-            user='postgres', #user=os.getenv('DB_USER')
-            password='Pampilla98$', #password=os.getenv('DB_PASSWORD')
-            host='localhost', #host=os.getenv('DB_HOST')
-            port='5432' #port=os.getenv('DB_PORT')
+            dbname=os.getenv('DB_NAME'),
+            user=os.getenv('DB_USER'),
+            password=os.getenv('DB_PASSWORD'),
+            host=os.getenv('DB_HOST'),
+            port=os.getenv('DB_PORT')
         )
         #self.create_tables()
 
