@@ -96,6 +96,8 @@ x = np.array(m_result["fecha"].to_list())
 x_norm = fit_hyd.normalize_1d(x)*len(x) # Eje x normalizado para el curve_fit
 y = np.array(ts_data)
 
+print("ts_data:", ts_data)  # Debug print
+
 popt, pcov = fit_hyd.fit_dual_peak_hydrology(x_norm, y)
 
 A, B1, B2, phi1, phi2 = popt
