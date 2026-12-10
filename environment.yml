@@ -1,4 +1,4 @@
-name: taipy_sdepy
+name: taipy_sdepy_emacs
 channels:
   - conda-forge
 dependencies:
@@ -8,6 +8,8 @@ dependencies:
   - scipy
   - pytest
   - matplotlib
+  - ty
+  - ruff
   - pip=25.0.1
   - pip:
     - "-r requirements.txt"

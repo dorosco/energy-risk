@@ -5,4 +5,5 @@ taipy
 plotly
 psycopg2-binary
 sdepy
+rassumfrassum
 ipykernel

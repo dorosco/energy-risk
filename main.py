@@ -29,7 +29,9 @@ m_start_date = pd.to_datetime(m_start_date)
 m_end_date = "2023-12-31"
 m_end_date = pd.to_datetime(m_end_date)
 m_result = db.get_prices_by_lapse("COL", "BolsaNac", m_start_date, m_end_date)
-ts_data = m_result['valor'].tolist() # lista de datos a visualizar
+ts_data = m_result['valor'].astype(float).tolist() # lista de datos a visualizar
+
+#print("ts_data:", ts_data)  # Debug print
 
 ##### Parte para aplicar SDE_PY #######
 timestamp = m_result["fecha"].to_list()
@@ -43,6 +45,8 @@ estimator = sde.EPM_Lucia_Schwartz_Estimator(
     timeline
 )
 estimated_params = estimator.fit()
+
+#print("estimated_params:", estimated_params)  # Debug print
 
 deterministic_component = estimated_params["alpha_base"] + estimated_params["seasonal"]
 
@@ -96,7 +100,6 @@ x = np.array(m_result["fecha"].to_list())
 x_norm = fit_hyd.normalize_1d(x)*len(x) # Eje x normalizado para el curve_fit
 y = np.array(ts_data)
 
-print("ts_data:", ts_data)  # Debug print
 
 popt, pcov = fit_hyd.fit_dual_peak_hydrology(x_norm, y)
 
