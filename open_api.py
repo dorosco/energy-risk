@@ -12,19 +12,16 @@ import datetime as dt
 import pandas as pd
 import psycopg2
 import sys
+import os
 
-# Database connection parameters
-DB_HOST = 'localhost'
-DB_NAME = 'your_database_name'
-DB_USER = 'your_database_user'
-DB_PASSWORD = 'your_database_password'
 
 # Connect to the PostgreSQL database
 conn = psycopg2.connect(
-    dbname=DB_NAME,
-    user=DB_USER,
-    password=DB_PASSWORD,
-    host=DB_HOST
+            dbname=os.getenv('DB_NAME'),
+            user=os.getenv('DB_USER'),
+            password=os.getenv('DB_PASSWORD'),
+            host=os.getenv('DB_HOST'),
+            port=os.getenv('DB_PORT')
 )
 
 # Create a cursor object
@@ -34,9 +31,9 @@ cur = conn.cursor()
 def insert_data(df):
     for index, row in df.iterrows():
         fecha = row['Date']
-        precio = row['PPPrecBolsNaci']
+        precio = row['Value']
         try:
-            cur.execute("INSERT INTO pspothist (fecha, precio) VALUES (%s, %s) ON CONFLICT (fecha) DO NOTHING", (fecha, precio))
+            cur.execute("INSERT INTO pspothist (pais, tipo, valor, unidad, fecha) VALUES (%s, %s, %s, %s, %s) ON CONFLICT (fecha) DO NOTHING", ("COL", "BolsaNac", precio, "Pesos/kWh",fecha))
         except psycopg2.Error as e:
             print(f"Error inserting data: {e}")
             conn.rollback()
@@ -50,8 +47,8 @@ df = objetoAPI.get_collections()
 df.head()
 
 # Bloque que procesa la serie de precios
-date_ini = dt.date(2023, 1, 1)
-date_fin = dt.date(2024, 6, 30)
+date_ini = dt.date(2026, 7, 1)
+date_fin = dt.date(2026, 11, 30)
 
 df_prec_bol = objetoAPI.request_data(
     "PPPrecBolsNaci",  # Precio ponderado por sistema 

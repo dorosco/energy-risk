@@ -200,7 +200,7 @@ def apply_changes(state):
         )
 
     ]
-    state.ts_data = state.m_result['valor'].tolist()
+    state.ts_data = state.m_result['valor'].astype(float).tolist()
     print(state.m_result)
     print("\n\n")
     #state.ts_fecha = state.m_result["fecha"].tolist()

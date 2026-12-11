@@ -6,4 +6,5 @@ plotly
 psycopg2-binary
 sdepy
 rassumfrassum
+pydataxm
 ipykernel
