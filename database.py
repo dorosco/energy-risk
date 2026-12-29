@@ -11,9 +11,9 @@ import pandas as pd
 class Database:
     def __init__(self):
         self.conn = psycopg2.connect(
-            dbname='Derivex', #dbname=os.getenv('DB_NAME')
-            user='postgres', #user=os.getenv('DB_USER')
-            password='Pampilla98$', #password=os.getenv('DB_PASSWORD')
+            dbname='derivex', #dbname=os.getenv('DB_NAME')
+            user='david_dev', #user=os.getenv('DB_USER')
+            password='derivex2027$', #password=os.getenv('DB_PASSWORD')
             host='localhost', #host=os.getenv('DB_HOST')
             port='5432' #port=os.getenv('DB_PORT')
         )
